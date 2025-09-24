@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Krishi Kiran</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            DEFAULT: '#2e7d32',
+                            light: '#4caf50',
+                            dark: '#1b5e20'
+                        },
+                        skyish: '#87ceeb',
+                        earth: '#8d6e63'
+                    },
+                    fontSize: {
+                        'xl2': '1.35rem'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .card {
+            transition: transform 200ms ease, box-shadow 200ms ease;
+        }
+
+        .card:focus-within,
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        .big-btn {
+            transition: transform 150ms ease, background-color 150ms ease;
+        }
+
+        .big-btn:active {
+            transform: scale(0.98);
+        }
+
+        .sr-only-important {
+            position: absolute !important;
+            height: 1px;
+            width: 1px;
+            overflow: hidden;
+            clip: rect(1px, 1px, 1px, 1px);
+            white-space: nowrap;
+        }
+
+        body.locked .app-content {
+            opacity: 0;
+            pointer-events: none;
+            user-select: none;
+            filter: blur(4px);
+        }
+
+        body.locked {
+            overflow: hidden;
+        }
+
+        .language-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            backdrop-filter: blur(4px);
+        }
+
+        .language-modal.hidden {
+            display: none;
+        }
+
+        .language-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .language-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .language-option {
+            padding: 1.5rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+        }
+
+        .language-option:hover {
+            border-color: #2e7d32;
+            background: #f0f9f0;
+            transform: translateY(-2px);
+        }
+
+        .language-option.selected {
+            border-color: #2e7d32;
+            background: #e8f5e8;
+        }
+
+        .language-flag {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .language-name {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.25rem;
+        }
+
+        .language-native {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        #continueBtn:not(:disabled) {
+            opacity: 1 !important;
+            cursor: pointer !important;
+            transform: scale(1);
+            transition: all 0.2s ease;
+        }
+
+        #continueBtn:not(:disabled):hover {
+            background-color: #4caf50 !important;
+            transform: scale(1.02);
+        }
+
+        #continueBtn:not(:disabled):active {
+            transform: scale(0.98);
+        }
+
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #2e7d32;
+            animation: spin 1s ease infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-gradient-to-b from-skyish/15 to-green-50 text-slate-800 locked">
+    <div id="languageModal" class="language-modal">
+        <div class="language-content">
+            <div class="text-4xl mb-4">🌾</div>
+            <h1 class="text-2xl font-bold text-primary-dark mb-2" data-i18n="welcome_title">Welcome to Krishi Kiran</h1>
+            <p class="text-slate-600 mb-6" data-i18n="onboard_sub">Please select your preferred language to continue</p>
+
+            <div class="language-options">
+                <div class="language-option" data-lang="en">
+                    <div class="language-flag">🇺🇸</div>
+                    <div class="language-name">English</div>
+                    <div class="language-native">English</div>
+                </div>
+                <div class="language-option" data-lang="hi">
+                    <div class="language-flag">🇮🇳</div>
+                    <div class="language-name">Hindi</div>
+                    <div class="language-native">हिंदी</div>
+                </div>
+                <div class="language-option" data-lang="mr">
+                    <div class="language-flag">🇮🇳</div>
+                    <div class="language-name">Marathi</div>
+                    <div class="language-native">मराठी</div>
+                </div>
+                <div class="language-option" data-lang="pa">
+                    <div class="language-flag">🇮🇳</div>
+                    <div class="language-name">Punjabi</div>
+                    <div class="language-native">ਪੰਜਾਬੀ</div>
+                </div>
+            </div>
+
+            <button id="continueBtn"
+                class="big-btn bg-primary text-white rounded-lg px-8 py-3 text-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled data-i18n="btn_continue">Continue</button>
+
+            <button id="debugResetBtn" class="mt-4 text-xs text-slate-400 hover:text-slate-600"
+                onclick="localStorage.clear(); location.reload();">Reset Language Selection (Debug)</button>
+        </div>
+    </div>
+
+    <header class="app-content w-full bg-white/90 backdrop-blur sticky top-0 z-50 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="text-2xl">🌾</div>
+                <h1 class="text-xl font-semibold text-primary-dark" data-i18n="app_title">Krishi Kiran</h1>
+            </div>
+            <div class="flex items-center gap-2">
+                <label for="language" class="text-sm" data-i18n="language">Language</label>
+                <select id="language" class="rounded border-slate-300 text-sm px-2 py-1">
+                    <option value="en">English</option>
+                    <option value="mr">मराठी (Marathi)</option>
+                    <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+                    <option value="hi">हिंदी (Hindi)</option>
+                </select>
+                <button id="ttsBtn" class="ml-2 text-primary hover:text-primary-light" title="Voice Help"
+                    aria-label="Voice Help">🔊</button>
+                <button id="debugTtsBtn" class="ml-2 text-blue-500 hover:text-blue-700 text-sm" title="Debug TTS"
+                    aria-label="Debug TTS">🎤</button>
+                <button id="resetLangBtn" class="ml-2 text-slate-500 hover:text-slate-700 text-sm"
+                    title="Change Language" aria-label="Change Language">🔄</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="app-content max-w-5xl mx-auto px-4 pb-24 pt-4">
+        <section class="mb-6">
+            <div class="bg-white card rounded-xl overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=1600&auto=format&fit=crop"
+                    alt="Farmers banner" class="w-full h-44 md:h-60 object-cover" />
+            </div>
+        </section>
+        <section class="mb-6">
+            <div class="bg-white card rounded-xl p-4 md:p-6">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div class="flex items-start gap-4">
+                        <img src="https://images.unsplash.com/photo-1599050751794-2e5a6f62c0d1?q=80&w=240&auto=format&fit=crop"
+                            alt="Farmer" class="hidden md:block rounded-lg w-24 h-24 object-cover" />
+                        <div>
+                            <h2 class="text-2xl md:text-3xl font-bold text-primary-dark" data-i18n="welcome_title_main">
+                                Welcome, Farmer!</h2>
+                            <p class="text-slate-600 mt-1" data-i18n="welcome_sub">Use buttons or your voice to get
+                                help.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input id="voiceText" type="text" class="w-56 md:w-72 rounded border-slate-300"
+                            placeholder="Say or type..." aria-label="Voice text" />
+                        <button id="voiceBtn" class="big-btn bg-primary text-white rounded px-4 py-2"
+                            data-i18n="voice_tap">🎙️ Speak</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mt-4">
+                    <a href="#" data-target="advisory"
+                        class="big-btn bg-green-100 hover:bg-green-200 rounded-lg p-4 flex items-center justify-center text-lg"
+                        aria-label="Advisory">🧭 <span class="ml-2" data-i18n="nav_advisory">Advisory</span></a>
+                    <a href="#" data-target="soil"
+                        class="big-btn bg-green-100 hover:bg-green-200 rounded-lg p-4 flex items-center justify-center text-lg"
+                        aria-label="Soil Health">🧪 <span class="ml-2" data-i18n="nav_soil">Soil</span></a>
+                    <a href="#" data-target="weather"
+                        class="big-btn bg-green-100 hover:bg-green-200 rounded-lg p-4 flex items-center justify-center text-lg"
+                        aria-label="Weather">☀️ <span class="ml-2" data-i18n="nav_weather">Weather</span></a>
+                    <a href="#" data-target="pest"
+                        class="big-btn bg-green-100 hover:bg-green-200 rounded-lg p-4 flex items-center justify-center text-lg"
+                        aria-label="Pest & Disease">🐛 <span class="ml-2" data-i18n="nav_pest">Pests</span></a>
+                    <a href="#" data-target="market"
+                        class="big-btn bg-green-100 hover:bg-green-200 rounded-lg p-4 flex items-center justify-center text-lg"
+                        aria-label="Market Prices">💹 <span class="ml-2" data-i18n="nav_market">Market</span></a>
+                    <a href="#" data-target="upcoming"
+                        class="big-btn bg-blue-100 hover:bg-blue-200 rounded-lg p-4 flex items-center justify-center text-lg"
+                        aria-label="Upcoming Features">🚀 <span class="ml-2"
+                            data-i18n="nav_upcoming">Upcoming</span></a>
+                    <a href="#" data-target="map"
+                        class="big-btn bg-indigo-100 hover:bg-indigo-200 rounded-lg p-4 flex items-center justify-center text-lg"
+                        aria-label="Map">🗺️ <span class="ml-2">Map</span></a>
+                    <a href="#" data-target="personal"
+                        class="big-btn bg-amber-100 hover:bg-amber-200 rounded-lg p-4 flex items-center justify-center text-lg"
+                        aria-label="Personal">👤 <span class="ml-2">Personal</span></a>
+                </div>
+                <!-- Dynamic feature panel injected from sections -->
+                <section id="feature_panel" class="mt-4 hidden">
+                    <div class="bg-white card rounded-xl p-4 md:p-6">
+                        <div id="feature_panel_content"></div>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <section id="advisory" class="mb-6 hidden" aria-hidden="true">
+            <div class="bg-white card rounded-xl p-4 md:p-6">
+                <h3 class="text-xl font-semibold text-primary-dark" data-i18n="advisory_title">Real-time Advisory</h3>
+                <p class="text-slate-600 text-sm" data-i18n="advisory_desc">Get crop suggestions using your location and
+                    soil.</p>
+                <img src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?q=80&w=1200&auto=format&fit=crop"
+                    alt="Advisory graphic" class="mt-3 rounded object-cover w-full h-28 md:h-36" />
+                <div class="grid md:grid-cols-4 gap-3 mt-3">
+                    <div>
+                        <label class="text-sm" for="adv_location" data-i18n="label_location">Location</label>
+                        <input id="adv_location" class="w-full rounded border-slate-300" placeholder="e.g., Pune" />
+                    </div>
+                    <div>
+                        <label class="text-sm" for="adv_soil" data-i18n="label_soil">Soil Type</label>
+                        <select id="adv_soil" class="w-full rounded border-slate-300">
+                            <option value="black" data-i18n="soil_black">Black</option>
+                            <option value="red" data-i18n="soil_red">Red</option>
+                            <option value="alluvial" data-i18n="soil_alluvial">Alluvial</option>
+                            <option value="laterite" data-i18n="soil_laterite">Laterite</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-sm" for="adv_crop" data-i18n="label_crop">Crop</label>
+                        <select id="adv_crop" class="w-full rounded border-slate-300">
+                            <option>Wheat</option>
+                            <option>Rice</option>
+                            <option>Soybean</option>
+                            <option>Cotton</option>
+                            <option>Sugarcane</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button id="adv_btn" class="big-btn bg-primary text-white rounded w-full py-2"
+                            data-i18n="btn_get_advice">Get Advice</button>
+                    </div>
+                </div>
+                <div id="adv_result" class="mt-4 bg-green-50 rounded p-3 text-sm"></div>
+            </div>
+        </section>
+
+        <section id="soil" class="mb-6 hidden" aria-hidden="true">
+            <div class="bg-white card rounded-xl p-4 md:p-6">
+                <h3 class="text-xl font-semibold text-primary-dark" data-i18n="soil_title">Soil Health Recommendations
+                </h3>
+                <p class="text-slate-600 text-sm" data-i18n="soil_desc">Enter soil info to get fertilizer suggestions.
+                </p>
+                <img src="https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?q=80&w=1200&auto=format&fit=crop"
+                    alt="Soil graphic" class="mt-3 rounded object-cover w-full h-28 md:h-36" />
+                <div class="grid md:grid-cols-4 gap-3 mt-3">
+                    <div>
+                        <label class="text-sm" for="soil_ph" data-i18n="label_ph">Soil pH</label>
+                        <input id="soil_ph" type="number" step="0.1" class="w-full rounded border-slate-300"
+                            placeholder="6.5" />
+                    </div>
+                    <div>
+                        <label class="text-sm" for="soil_texture" data-i18n="label_texture">Texture</label>
+                        <select id="soil_texture" class="w-full rounded border-slate-300">
+                            <option>Loam</option>
+                            <option>Clay</option>
+                            <option>Sandy</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-sm" for="soil_organic" data-i18n="label_organic">Organic Matter</label>
+                        <select id="soil_organic" class="w-full rounded border-slate-300">
+                            <option>Low</option>
+                            <option>Medium</option>
+                            <option>High</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button id="soil_btn" class="big-btn bg-primary text-white rounded w-full py-2"
+                            data-i18n="btn_get_reco">Get Recommendations</button>
+                    </div>
+                </div>
+                <div id="soil_result" class="mt-4 bg-green-50 rounded p-3 text-sm"></div>
+            </div>
+        </section>
+
+        <section id="weather" class="mb-6">
+            <div class="bg-white card rounded-xl p-4 md:p-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-semibold text-primary-dark" data-i18n="weather_title">Weather Alerts</h3>
+                    <button id="weather_refresh" class="text-sm text-primary hover:text-primary-light"
+                        data-i18n="btn_refresh">Refresh</button>
+                </div>
+                <p class="text-slate-600 text-sm" data-i18n="weather_desc">Predictions for your location.</p>
+                <img src="https://images.unsplash.com/photo-1499346030926-9a72daac6c63?q=80&w=1200&auto=format&fit=crop"
+                    alt="Weather graphic" class="mt-3 rounded object-cover w-full h-28 md:h-36" />
+                <div id="weather_box" class="mt-3 grid md:grid-cols-3 gap-3">
+                    <div class="rounded bg-green-50 p-3 text-sm">
+                        <div class="text-3xl">🌡️</div>
+                        <div><span data-i18n="weather_temp">Temperature</span>: <span id="w_temp">-</span>°C</div>
+                    </div>
+                    <div class="rounded bg-green-50 p-3 text-sm">
+                        <div class="text-3xl">🌧️</div>
+                        <div><span data-i18n="weather_rain">Precipitation</span>: <span id="w_rain">-</span> mm</div>
+                    </div>
+                    <div class="rounded bg-green-50 p-3 text-sm">
+                        <div class="text-3xl">💨</div>
+                        <div><span data-i18n="weather_wind">Wind</span>: <span id="w_wind">-</span> km/h</div>
+                    </div>
+                </div>
+                <div id="weather_alerts" class="mt-3 text-sm text-amber-800"></div>
+            </div>
+        </section>
+
+        <section id="pest" class="mb-6 hidden" aria-hidden="true">
+            <div class="bg-white card rounded-xl p-4 md:p-6">
+                <h3 class="text-xl font-semibold text-primary-dark" data-i18n="pest_title">Pest & Disease Detection</h3>
+                <p class="text-slate-600 text-sm" data-i18n="pest_desc">Upload plant/leaf photo to detect issues and get
+                    remedies.</p>
+                <div
+                    class="mt-3 rounded-lg bg-gradient-to-br from-green-50 to-yellow-50 border-2 border-green-200 p-6 text-center">
+                    <div class="text-6xl mb-3">🐛</div>
+                    <div class="text-lg font-semibold text-green-800 mb-2">AI-Powered Pest Detection</div>
+                    <div class="text-sm text-green-600">Upload your plant image for instant analysis</div>
+                </div>
+                <div class="mt-3 flex flex-col md:flex-row gap-3 items-start">
+                    <label class="big-btn bg-green-100 hover:bg-green-200 rounded-lg px-4 py-2 cursor-pointer">
+                        <input type="file" id="pest_file" accept="image/*" class="sr-only-important" />
+                        📷 <span class="ml-2" data-i18n="btn_upload">Upload Image</span>
+                    </label>
+                    <button id="pest_detect" class="big-btn bg-primary text-white rounded px-4 py-2"
+                        data-i18n="btn_detect">Detect</button>
+                    <div id="pest-loading-indicator" class="hidden flex items-center gap-2 mt-2 md:mt-0">
+                        <div class="spinner"></div>
+                        <span class="text-slate-500 text-sm">Scanning with AI...</span>
+                    </div>
+                </div>
+                <div class="mt-3 grid md:grid-cols-2 gap-3">
+                    <div class="relative">
+                        <img id="pest_preview" alt="Preview"
+                            class="rounded-lg bg-gradient-to-br from-slate-100 to-slate-200 aspect-video object-contain border-2 border-slate-300" />
+                        <div id="pest_preview_placeholder"
+                            class="absolute inset-0 flex items-center justify-center text-slate-400">
+                            <div class="text-center">
+                                <div class="text-4xl mb-2">📷</div>
+                                <div class="text-sm">No image selected</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="pest_result"
+                        class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-4 text-sm border-2 border-green-200 min-h-[200px] flex items-center justify-center">
+                        <div class="text-center text-slate-500">
+                            <div class="text-3xl mb-2">🔬</div>
+                            <div>Upload an image to get analysis results</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="market" class="mb-6 hidden" aria-hidden="true">
+            <div class="bg-white card rounded-xl p-4 md:p-6">
+                <h3 class="text-xl font-semibold text-primary-dark" data-i18n="market_title">Market Price Tracking</h3>
+                <p class="text-slate-600 text-sm" data-i18n="market_desc">Current prices for major crops in your region.
+                </p>
+                <img src="https://images.unsplash.com/photo-1434626881859-194d67b2b86f?q=80&w=1200&auto=format&fit=crop"
+                    alt="Market graphic" class="mt-3 rounded object-cover w-full h-28 md:h-36" />
+                <div class="grid md:grid-cols-4 gap-3 mt-3">
+                    <div class="md:col-span-2">
+                        <label for="market_region" class="text-sm" data-i18n="label_region">Region</label>
+                        <select id="market_region" class="w-full rounded border-slate-300">
+                            <option value="pune">Pune</option>
+                            <option value="ludhiana">Ludhiana</option>
+                            <option value="nagpur">Nagpur</option>
+                            <option value="amritsar">Amritsar</option>
+                            <option value="delhi">Delhi</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button id="market_btn" class="big-btn bg-primary text-white rounded w-full py-2"
+                            data-i18n="btn_load_prices">Load Prices</button>
+                    </div>
+                </div>
+                <div id="market_table" class="mt-4 overflow-x-auto"></div>
+            </div>
+        </section>
+
+        <section id="map" class="mb-6 hidden" aria-hidden="true">
+            <div class="bg-white card rounded-xl p-4 md:p-6">
+                <h3 class="text-xl font-semibold text-primary-dark">Smart Crop Advisory Map</h3>
+                <p class="text-slate-600 text-sm">Enter your location to view it on the map.</p>
+                <div class="mt-3 flex flex-col md:flex-row gap-3 items-start">
+                    <input type="text" id="map_locationInput" class="w-full md:w-96 rounded border-slate-300"
+                        placeholder="Enter city, village or pincode" />
+                    <button id="map_show_btn" class="big-btn bg-primary text-white rounded px-4 py-2">Show Map</button>
+                </div>
+                <div class="mt-4">
+                    <iframe id="map_mapFrame" src="https://www.google.com/maps?q=India&output=embed" allowfullscreen
+                        class="w-full h-80 rounded border-0"></iframe>
+                </div>
+            </div>
+        </section>
+
+        <section id="personal" class="mb-6 hidden" aria-hidden="true">
+            <div class="bg-white card rounded-xl p-4 md:p-6">
+                <h3 class="text-xl font-semibold text-primary-dark">Personal Land Details</h3>
+                <p class="text-slate-600 text-sm">Submit your land details for personalized insights.</p>
+                <div class="grid md:grid-cols-2 gap-3 mt-3">
+                    <div>
+                        <label class="text-sm" for="personal_name">Name</label>
+                        <input id="personal_name" class="w-full rounded border-slate-300" placeholder="Your name" />
+                    </div>
+                    <div>
+                        <label class="text-sm" for="personal_location">Location</label>
+                        <input id="personal_location" class="w-full rounded border-slate-300"
+                            placeholder="Village / City" />
+                    </div>
+                    <div>
+                        <label class="text-sm" for="personal_soil_color">Soil Color</label>
+                        <select id="personal_soil_color" class="w-full rounded border-slate-300">
+                            <option>Black</option>
+                            <option>Red</option>
+                            <option>Brown</option>
+                            <option>Yellow</option>
+                            <option>Alluvial</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-sm" for="personal_soil_type">Soil Type</label>
+                        <select id="personal_soil_type" class="w-full rounded border-slate-300">
+                            <option>Loam</option>
+                            <option>Clay</option>
+                            <option>Sandy</option>
+                            <option>Silty</option>
+                            <option>Peaty</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-sm" for="personal_area">Land Area (acre)</label>
+                        <input id="personal_area" type="number" step="0.01" class="w-full rounded border-slate-300"
+                            placeholder="e.g., 2.5" />
+                    </div>
+                    <div>
+                        <label class="text-sm" for="personal_contact">Contact</label>
+                        <input id="personal_contact" class="w-full rounded border-slate-300"
+                            placeholder="Phone or email" />
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="text-sm" for="personal_notes">Notes</label>
+                        <textarea id="personal_notes" class="w-full rounded border-slate-300" rows="3"
+                            placeholder="Any additional details"></textarea>
+                    </div>
+                    <div class="md:col-span-2 flex items-end">
+                        <button id="personal_submit" class="big-btn bg-primary text-white rounded w-full py-2">Submit
+                            Details</button>
+                    </div>
+                </div>
+                <div id="personal_result" class="mt-4 bg-green-50 rounded p-3 text-sm"></div>
+            </div>
+        </section>
+
+        <section id="upcoming" class="mb-6 hidden" aria-hidden="true">
+            <div class="bg-white card rounded-xl p-4 md:p-6">
+                <h3 class="text-xl font-semibold text-primary-dark mb-4" data-i18n="upcoming_title">🚀 Upcoming Features
+                </h3>
+                <p class="text-slate-600 text-sm mb-6" data-i18n="upcoming_desc">Exciting new features coming soon to
+                    help you with your farming journey!</p>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-4 border border-blue-200">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="text-2xl">🔧</div>
+                            <h4 class="font-semibold text-blue-800" data-i18n="feature_rent_tools_title">Rent
+                                Agriculture Tools</h4>
+                        </div>
+                        <p class="text-sm text-blue-700" data-i18n="feature_rent_tools_desc">Access farming equipment
+                            and tools on rent from local suppliers at affordable rates.</p>
+                        <div class="mt-3 text-xs text-blue-600 font-medium" data-i18n="coming_soon">Coming Soon</div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-4 border border-green-200">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="text-2xl">🏛️</div>
+                            <h4 class="font-semibold text-green-800" data-i18n="feature_subsidies_title">Government
+                                Subsidies & Policies</h4>
+                        </div>
+                        <p class="text-sm text-green-700" data-i18n="feature_subsidies_desc">Stay updated with latest
+                            government schemes, subsidies, and agricultural policies.</p>
+                        <div class="mt-3 text-xs text-green-600 font-medium" data-i18n="coming_soon">Coming Soon</div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-4 border border-purple-200">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="text-2xl">📊</div>
+                            <h4 class="font-semibold text-purple-800" data-i18n="feature_tracker_title">Expense & Profit
+                                Tracker</h4>
+                        </div>
+                        <p class="text-sm text-purple-700" data-i18n="feature_tracker_desc">Track your farming expenses,
+                            calculate profits, and manage your agricultural finances.</p>
+                        <div class="mt-3 text-xs text-purple-600 font-medium" data-i18n="coming_soon">Coming Soon</div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-4 border border-orange-200">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="text-2xl">👨‍🌾</div>
+                            <h4 class="font-semibold text-orange-800" data-i18n="feature_expert_title">Expert Advisory
+                                System</h4>
+                        </div>
+                        <p class="text-sm text-orange-700" data-i18n="feature_expert_desc">Get personalized advice from
+                            agricultural experts and extension officers.</p>
+                        <div class="mt-3 text-xs text-orange-600 font-medium" data-i18n="coming_soon">Coming Soon</div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-4 border border-teal-200">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="text-2xl">👥</div>
+                            <h4 class="font-semibold text-teal-800" data-i18n="feature_community_title">Local Farmer
+                                Community</h4>
+                        </div>
+                        <p class="text-sm text-teal-700" data-i18n="feature_community_desc">Connect with local farmers,
+                            share experiences, and learn from each other.</p>
+                        <div class="mt-3 text-xs text-teal-600 font-medium" data-i18n="coming_soon">Coming Soon</div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-4 border border-gray-200">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="text-2xl">✨</div>
+                            <h4 class="font-semibold text-gray-800" data-i18n="feature_more_title">More Features</h4>
+                        </div>
+                        <p class="text-sm text-gray-700" data-i18n="feature_more_desc">We're constantly working on new
+                            features based on your feedback!</p>
+                        <div class="mt-3 text-xs text-gray-600 font-medium" data-i18n="coming_soon">Coming Soon</div>
+                    </div>
+                </div>
+
+                <div
+                    class="mt-6 p-4 bg-gradient-to-r from-primary/10 to-primary-light/10 rounded-lg border border-primary/20">
+                    <div class="flex items-center gap-2 mb-2">
+                        <div class="text-lg">💡</div>
+                        <h4 class="font-semibold text-primary-dark" data-i18n="feedback_title">Have Suggestions?</h4>
+                    </div>
+                    <p class="text-sm text-slate-600" data-i18n="feedback_desc">We'd love to hear your ideas for new
+                        features! Your feedback helps us build better tools for farmers.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-content max-w-5xl mx-auto px-4 pb-8 text-center text-xs text-slate-500">
+        <p data-i18n="footer_note">This is a prototype using public data and mock logic.</p>
+    </footer>
+
+    <script>
+        // Line 432: Replace with your actual Gemini API Key
+        const GEMINI_API_KEY = 'AIzaSyBHdAw49BZOONfnG9gAnets_0aTsUQ2Hg8';
+
+        const i18n = {
+            en: {
+                app_title: 'Krishi Kiran',
+                language: 'Language',
+                welcome_title: 'Welcome to Krishi Kiran',
+                welcome_title_main: 'Welcome, Farmer!',
+                welcome_sub: 'Use buttons or your voice to get help.',
+                voice_tap: 'Speak',
+                onboard_welcome: 'Welcome',
+                onboard_sub: 'Please select your preferred language to continue',
+                btn_continue: 'Continue',
+                nav_advisory: 'Advisory',
+                nav_soil: 'Soil',
+                nav_weather: 'Weather',
+                nav_pest: 'Pests',
+                nav_market: 'Market',
+                nav_upcoming: 'Upcoming',
+                advisory_title: 'Real-time Advisory',
+                advisory_desc: 'Get crop suggestions using your location and soil.',
+                label_location: 'Location',
+                label_soil: 'Soil Type',
+                label_crop: 'Crop',
+                soil_black: 'Black',
+                soil_red: 'Red',
+                soil_alluvial: 'Alluvial',
+                soil_laterite: 'Laterite',
+                btn_get_advice: 'Get Advice',
+                soil_title: 'Soil Health Recommendations',
+                soil_desc: 'Enter soil info to get fertilizer suggestions.',
+                label_ph: 'Soil pH',
+                label_texture: 'Texture',
+                label_organic: 'Organic Matter',
+                btn_get_reco: 'Get Recommendations',
+                weather_title: 'Weather Alerts',
+                weather_desc: 'Predictions for your location.',
+                weather_temp: 'Temperature',
+                weather_rain: 'Precipitation',
+                weather_wind: 'Wind',
+                btn_refresh: 'Refresh',
+                pest_title: 'Pest & Disease Detection',
+                pest_desc: 'Upload plant/leaf photo to detect issues and get remedies.',
+                btn_upload: 'Upload Image',
+                btn_detect: 'Detect',
+                market_title: 'Market Price Tracking',
+                market_desc: 'Current prices for major crops in your region.',
+                label_region: 'Region',
+                btn_load_prices: 'Load Prices',
+                footer_note: 'This is a prototype using public data and mock logic.',
+                tts_help: 'Choose a feature: Advisory, Soil, Weather, Pests, Market, or Upcoming Features. You can also say: open weather, open market, detect pest, or show upcoming features.',
+                voice_not_supported: 'Voice recognition not supported on this device.',
+                weather_loading: 'Loading weather...',
+                upcoming_title: 'Upcoming Features',
+                upcoming_desc: 'Exciting new features coming soon to help you with your farming journey!',
+                feature_rent_tools_title: 'Rent Agriculture Tools',
+                feature_rent_tools_desc: 'Access farming equipment and tools on rent from local suppliers at affordable rates.',
+                feature_subsidies_title: 'Government Subsidies & Policies',
+                feature_subsidies_desc: 'Stay updated with latest government schemes, subsidies, and agricultural policies.',
+                feature_tracker_title: 'Expense & Profit Tracker',
+                feature_tracker_desc: 'Track your farming expenses, calculate profits, and manage your agricultural finances.',
+                feature_expert_title: 'Expert Advisory System',
+                feature_expert_desc: 'Get personalized advice from agricultural experts and extension officers.',
+                feature_community_title: 'Local Farmer Community',
+                feature_community_desc: 'Connect with local farmers, share experiences, and learn from each other.',
+                feature_more_title: 'More Features',
+                feature_more_desc: 'We\'re constantly working on new features based on your feedback!',
+                coming_soon: 'Coming Soon',
+                feedback_title: 'Have Suggestions?',
+                feedback_desc: 'We\'d love to hear your ideas for new features! Your feedback helps us build better tools for farmers.'
+            },
+            mr: {
+                app_title: 'Krishi Kiran',
+                language: 'भाषा',
+                welcome_title: 'Krishi Kiran मध्ये स्वागत',
+                welcome_title_main: 'शेतकऱ्यांनो स्वागत!',
+                welcome_sub: 'मदतीसाठी बटणे किंवा आवाज वापरा.',
+                voice_tap: 'बोला',
+                onboard_welcome: 'स्वागत',
+                onboard_sub: 'कृपया आपली आवडती भाषा निवडा',
+                btn_continue: 'पुढे',
+                nav_advisory: 'सल्ला',
+                nav_soil: 'माती',
+                nav_weather: 'हवामान',
+                nav_pest: 'किडे',
+                nav_market: 'बाजार',
+                nav_upcoming: 'येणारे',
+                advisory_title: 'रिअल-टाइम सल्ला',
+                advisory_desc: 'तुमच्या ठिकाण आणि मातीनुसार पिकाची शिफारस मिळवा.',
+                label_location: 'ठिकाण',
+                label_soil: 'मातीचा प्रकार',
+                label_crop: 'पीक',
+                soil_black: 'काळी',
+                soil_red: 'लाल',
+                soil_alluvial: 'गाळाची',
+                soil_laterite: 'लेटराइट',
+                btn_get_advice: 'सल्ला घ्या',
+                soil_title: 'माती आरोग्य शिफारसी',
+                soil_desc: 'खत व पोषक द्रव्यांसाठी शिफारसी मिळवा.',
+                label_ph: 'माती pH',
+                label_texture: 'रचना',
+                label_organic: 'सेंद्रिय पदार्थ',
+                btn_get_reco: 'शिफारसी घ्या',
+                weather_title: 'हवामान सूचना',
+                weather_desc: 'तुमच्या ठिकाणासाठी अंदाज.',
+                weather_temp: 'तापमान',
+                weather_rain: 'पर्जन्य',
+                weather_wind: 'वारा',
+                btn_refresh: 'रिफ्रेश',
+                pest_title: 'किडे आणि रोग ओळख',
+                pest_desc: 'वनस्पती/पान फोटो अपलोड करा व उपाय मिळवा.',
+                btn_upload: 'प्रतिमा अपलोड',
+                btn_detect: 'ओळखा',
+                market_title: 'बाजारभाव ट्रॅकिंग',
+                market_desc: 'तुमच्या भागातील प्रमुख पिकांचे दर.',
+                label_region: 'भाग',
+                btn_load_prices: 'दर दाखवा',
+                footer_note: 'हा प्रोटोटाइप सार्वजनिक डेटा व मॉक लॉजिक वापरतो.',
+                tts_help: 'एखादा विभाग निवडा: सल्ला, माती, हवामान, किडे, बाजार, किंवा येणारी वैशिष्ट्ये. तुम्ही बोलू शकता: ओपन हवामान, ओपन बाजार, किडे ओळखा, किंवा येणारी वैशिष्ट्ये दाखवा.',
+                voice_not_supported: 'या डिव्हाइसमध्ये आवाज ओळख समर्थित नाही.',
+                weather_loading: 'हवामान लोड करत आहे...',
+                upcoming_title: 'येणाऱ्या वैशिष्ट्यां',
+                upcoming_desc: 'तुमच्या शेतीच्या प्रवासात मदत करण्यासाठी लवकरच येणारी रोमांचक नवीन वैशिष्ट्ये!',
+                feature_rent_tools_title: 'शेती साधने भाड्याने घ्या',
+                feature_rent_tools_desc: 'स्थानिक पुरवठादारांकडून किफायतशीर दरात शेती उपकरणे आणि साधने भाड्याने मिळवा.',
+                feature_subsidies_title: 'सरकारी अनुदान आणि धोरणे',
+                feature_subsidies_desc: 'नवीनतम सरकारी योजना, अनुदान आणि शेती धोरणांबद्दल अद्ययावत रहा.',
+                feature_tracker_title: 'खर्च आणि नफा ट्रॅकर',
+                feature_tracker_desc: 'तुमचे शेती खर्च ट्रॅक करा, नफा मोजा आणि तुमचे शेती वित्त व्यवस्थापित करा.',
+                feature_expert_title: 'तज्ञ सल्लागार प्रणाली',
+                feature_expert_desc: 'शेती तज्ञ आणि विस्तार अधिकाऱ्यांकडून वैयक्तिकृत सल्ला मिळवा.',
+                feature_community_title: 'स्थानिक शेतकरी समुदाय',
+                feature_community_desc: 'स्थानिक शेतकऱ्यांशी जोडा, अनुभव सामायिक करा आणि एकमेकांकडून शिका.',
+                feature_more_title: 'अधिक वैशिष्ट्ये',
+                feature_more_desc: 'तुमच्या अभिप्रायावर आधारित आम्ही सतत नवीन वैशिष्ट्यांवर काम करत आहोत!',
+                coming_soon: 'लवकरच येत आहे',
+                feedback_title: 'सूचना आहेत?',
+                feedback_desc: 'नवीन वैशिष्ट्यांसाठी तुमच्या कल्पना ऐकायला आम्हाला आनंद होईल! तुमचा अभिप्राय आम्हाला शेतकऱ्यांसाठी चांगली साधने बनविण्यात मदत करतो.'
+            },
+            pa: {
+                app_title: 'Krishi Kiran',
+                language: 'ਭਾਸ਼ਾ',
+                welcome_title: 'Krishi Kiran ਵਿੱਚ ਸਵਾਗਤ',
+                welcome_title_main: 'ਕਿਸਾਨ ਜੀ ਸਵਾਗਤ!',
+                welcome_sub: 'ਮਦਦ ਲਈ ਬਟਨ ਜਾਂ ਆਵਾਜ਼ ਵਰਤੋ।',
+                voice_tap: 'ਬੋਲੋ',
+                onboard_welcome: 'ਸਵਾਗਤ',
+                onboard_sub: 'ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ',
+                btn_continue: 'ਅੱਗੇ',
+                nav_advisory: 'ਸਲਾਹ',
+                nav_soil: 'ਮਿੱਟੀ',
+                nav_weather: 'ਮੌਸਮ',
+                nav_pest: 'ਕੀੜੇ',
+                nav_market: 'ਬਾਜ਼ਾਰ',
+                nav_upcoming: 'ਆਉਣ ਵਾਲੇ',
+                advisory_title: 'ਤੁਰੰਤ ਸਲਾਹ',
+                advisory_desc: 'ਥਾਂ ਅਤੇ ਮਿੱਟੀ ਅਨੁਸਾਰ ਫਸਲ ਸਿਫਾਰਸ਼।',
+                label_location: 'ਥਾਂ',
+                label_soil: 'ਮਿੱਟੀ ਦੀ ਕਿਸਮ',
+                label_crop: 'ਫਸਲ',
+                soil_black: 'ਕਾਲੀ',
+                soil_red: 'ਲਾਲ',
+                soil_alluvial: 'ਗਾਦੀ',
+                soil_laterite: 'ਲੇਟਰਾਈਟ',
+                btn_get_advice: 'ਸਲਾਹ ਲਓ',
+                soil_title: 'ਮਿੱਟੀ ਸਿਹਤ ਸਿਫਾਰਸ਼ਾਂ',
+                soil_desc: 'ਖਾਦ ਅਤੇ ਪੋਸ਼ਕ ਲਈ ਸਿਫਾਰਸ਼ਾਂ।',
+                label_ph: 'ਮਿੱਟੀ pH',
+                label_texture: 'ਬਨਾਵਟ',
+                label_organic: 'ਜੈਵਿਕ ਪਦਾਰਥ',
+                btn_get_reco: 'ਸਿਫਾਰਸ਼ਾਂ ਲਓ',
+                weather_title: 'ਮੌਸਮ ਚੇਤਾਵਨੀ',
+                weather_desc: 'ਤੁਹਾਡੀ ਥਾਂ ਲਈ ਅਨੁਮਾਨ।',
+                weather_temp: 'ਤਾਪਮਾਨ',
+                weather_rain: 'ਵਰਖਾ',
+                weather_wind: 'ਹਵਾ',
+                btn_refresh: 'ਰਿਫ੍ਰੈਸ਼',
+                pest_title: 'ਕੀੜੇ ਅਤੇ ਬਿਮਾਰੀ ਪਛਾਣ',
+                pest_desc: 'ਪੌਧੇ/ਪੱਤੇ ਦੀ ਤਸਵੀਰ ਚੜ੍ਹਾਓ ਅਤੇ ਉਪਚਾਰ ਲਓ।',
+                btn_upload: 'ਤਸਵੀਰ ਚੜ੍ਹਾਓ',
+                btn_detect: 'ਪਛਾਣੋ',
+                market_title: 'ਬਾਜ਼ਾਰ ਭਾਅ ਟ੍ਰੈਕਿੰਗ',
+                market_desc: 'ਤੁਹਾਡੇ ਖੇਤਰ ਦੇ ਮੁੱਖ ਫਸਲਾਂ ਦੇ ਭਾਅ।',
+                label_region: 'ਖੇਤਰ',
+                btn_load_prices: 'ਭਾਅ ਵੇਖੋ',
+                footer_note: 'ਇਹ ਪ੍ਰੋਟੋਟਾਈਪ ਪਬਲਿਕ ਡਾਟਾ ਤੇ ਮਾਕ ਲਾਜਿਕ ਵਰਤਦਾ ਹੈ।',
+                tts_help: 'ਫੀਚਰ ਚੁਣੋ: ਸਲਾਹ, ਮਿੱਟੀ, ਮੌਸਮ, ਕੀੜੇ, ਬਾਜ਼ਾਰ, ਜਾਂ ਆਉਣ ਵਾਲੇ ਫੀਚਰ। ਤੁਸੀਂ ਕਹਿ ਸਕਦੇ ਹੋ: ਓਪਨ ਮੌਸਮ, ਓਪਨ ਬਾਜ਼ਾਰ, ਕੀੜੇ ਪਛਾਣੋ, ਜਾਂ ਆਉਣ ਵਾਲੇ ਫੀਚਰ ਦਿਖਾਓ।',
+                voice_not_supported: 'ਇਸ ਡਿਵਾਈਸ ਚ ਆਵਾਜ਼ ਪਛਾਣ ਨਹੀਂ।',
+                weather_loading: 'ਮੌਸਮ ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ...',
+                upcoming_title: 'ਆਉਣ ਵਾਲੇ ਫੀਚਰ',
+                upcoming_desc: 'ਤੁਹਾਡੀ ਖੇਤੀ ਦੀ ਯਾਤਰਾ ਵਿੱਚ ਮਦਦ ਲਈ ਜਲਦੀ ਆਉਣ ਵਾਲੇ ਦਿਲਚਸਪ ਨਵੇਂ ਫੀਚਰ!',
+                feature_rent_tools_title: 'ਖੇਤੀ ਸਾਧਨ ਕਿਰਾਏ \'ਤੇ ਲਓ',
+                feature_rent_tools_desc: 'ਸਥਾਨਕ ਸਪਲਾਇਰਾਂ ਤੋਂ ਸਸਤੇ ਦਰਾਂ \'ਤੇ ਖੇਤੀ ਉਪਕਰਣ ਅਤੇ ਸਾਧਨ ਕਿਰਾਏ \'ਤੇ ਪ੍ਰਾਪਤ ਕਰੋ।',
+                feature_subsidies_title: 'ਸਰਕਾਰੀ ਸਬਸਿਡੀ ਅਤੇ ਨੀਤੀਆਂ',
+                feature_subsidies_desc: 'ਨਵੀਨਤਮ ਸਰਕਾਰੀ ਸਕੀਮਾਂ, ਸਬਸਿਡੀਆਂ ਅਤੇ ਖੇਤੀ ਨੀਤੀਆਂ ਨਾਲ ਅਪਡੇਟ ਰਹੋ।',
+                feature_tracker_title: 'ਖਰਚਾ ਅਤੇ ਮੁਨਾਫਾ ਟ੍ਰੈਕਰ',
+                feature_tracker_desc: 'ਆਪਣੇ ਖੇਤੀ ਖਰਚਿਆਂ ਨੂੰ ਟ੍ਰੈਕ ਕਰੋ, ਮੁਨਾਫੇ ਦੀ ਗਣਨਾ ਕਰੋ, ਅਤੇ ਆਪਣੇ ਖੇਤੀ ਵਿੱਤ ਦਾ ਪ੍ਰਬੰਧਨ ਕਰੋ।',
+                feature_expert_title: 'ਮਾਹਿਰ ਸਲਾਹਕਾਰ ਸਿਸਟਮ',
+                feature_expert_desc: 'ਖੇਤੀ ਮਾਹਿਰਾਂ ਅਤੇ ਵਿਸਤਾਰ ਅਧਿਕਾਰੀਆਂ ਤੋਂ ਨਿੱਜੀ ਸਲਾਹ ਪ੍ਰਾਪਤ ਕਰੋ।',
+                feature_community_title: 'ਸਥਾਨਕ ਕਿਸਾਨ ਕਮਿਊਨਿਟੀ',
+                feature_community_desc: 'ਸਥਾਨਕ ਕਿਸਾਨਾਂ ਨਾਲ ਜੁੜੋ, ਤਜਰਬੇ ਸਾਂਝੇ ਕਰੋ, ਅਤੇ ਇੱਕ-ਦੂਜੇ ਤੋਂ ਸਿੱਖੋ।',
+                feature_more_title: 'ਹੋਰ ਫੀਚਰ',
+                feature_more_desc: 'ਤੁਹਾਡੇ ਫੀਡਬੈਕ ਦੇ ਆਧਾਰ \'ਤੇ ਅਸੀਂ ਲਗਾਤਾਰ ਨਵੇਂ ਫੀਚਰਾਂ \'ਤੇ ਕੰਮ ਕਰ ਰਹੇ ਹਾਂ!',
+                coming_soon: 'ਜਲਦੀ ਆ ਰਿਹਾ ਹੈ',
+                feedback_title: 'ਸੁਝਾਅ ਹਨ?',
+                feedback_desc: 'ਨਵੇਂ ਫੀਚਰਾਂ ਲਈ ਤੁਹਾਡੇ ਵਿਚਾਰ ਸੁਣਨਾ ਪਸੰਦ ਕਰਾਂਗੇ! ਤੁਹਾਡਾ ਫੀਡਬੈਕ ਸਾਨੂੰ ਕਿਸਾਨਾਂ ਲਈ ਬਿਹਤਰ ਸਾਧਨ ਬਣਾਉਣ ਵਿੱਚ ਮਦਦ ਕਰਦਾ ਹੈ।'
+            },
+            hi: {
+                app_title: 'Krishi Kiran',
+                language: 'भाषा',
+                welcome_title: 'Krishi Kiran में स्वागत है',
+                welcome_title_main: 'किसान भाई, स्वागत है!',
+                welcome_sub: 'मदद के लिए बटन या आवाज़ का उपयोग करें।',
+                voice_tap: 'बोलें',
+                onboard_welcome: 'स्वागत है',
+                onboard_sub: 'कृपया अपनी पसंदीदा भाषा चुनें',
+                btn_continue: 'आगे बढ़ें',
+                nav_advisory: 'सलाह',
+                nav_soil: 'मिट्टी',
+                nav_weather: 'मौसम',
+                nav_pest: 'कीट',
+                nav_market: 'बाज़ार',
+                nav_upcoming: 'आने वाले',
+                advisory_title: 'रियल-टाइम सलाह',
+                advisory_desc: 'आपके स्थान और मिट्टी के अनुसार फसल सुझाव।',
+                label_location: 'स्थान',
+                label_soil: 'मिट्टी का प्रकार',
+                label_crop: 'फसल',
+                soil_black: 'काली',
+                soil_red: 'लाल',
+                soil_alluvial: 'जलोढ़',
+                soil_laterite: 'लेटेराइट',
+                btn_get_advice: 'सलाह लें',
+                soil_title: 'मिट्टी स्वास्थ्य सुझाव',
+                soil_desc: 'खाद और पोषक तत्वों के सुझाव प्राप्त करें।',
+                label_ph: 'मिट्टी pH',
+                label_texture: 'बनावट',
+                label_organic: 'जैविक पदार्थ',
+                btn_get_reco: 'सुझाव लें',
+                weather_title: 'मौसम अलर्ट',
+                weather_desc: 'आपके स्थान के लिए पूर्वानुमान।',
+                weather_temp: 'तापमान',
+                weather_rain: 'वर्षा',
+                weather_wind: 'हवा',
+                btn_refresh: 'रिफ्रेश',
+                pest_title: 'कीट व रोग पहचान',
+                pest_desc: 'पौधे/पत्ते की फोटो अपलोड करें और उपचार पाएं।',
+                btn_upload: 'छवि अपलोड',
+                btn_detect: 'पहचानें',
+                market_title: 'बाज़ार मूल्य ट्रैकिंग',
+                market_desc: 'आपके क्षेत्र की प्रमुख फसलों के भाव।',
+                label_region: 'क्षेत्र',
+                btn_load_prices: 'कीमतें देखें',
+                footer_note: 'यह प्रोटोटाइप सार्वजनिक डेटा और मॉक लॉजिक का उपयोग करता है।',
+                tts_help: 'कृपया चुनें: सलाह, मिट्टी, मौसम, कीट, बाज़ार, या आने वाली सुविधाएं। आप बोल सकते हैं: ओपन मौसम, ओपन बाज़ार, कीट पहचानें, या आने वाली सुविधाएं दिखाएं।',
+                voice_not_supported: 'इस डिवाइस पर वॉइस रिकॉग्निशन उपलब्ध नहीं है।',
+                weather_loading: 'मौसम लोड हो रहा है...',
+                upcoming_title: 'आने वाली सुविधाएं',
+                upcoming_desc: 'आपकी खेती की यात्रा में मदद के लिए जल्द ही आने वाली रोमांचक नई सुविधाएं!',
+                feature_rent_tools_title: 'कृषि उपकरण किराए पर लें',
+                feature_rent_tools_desc: 'स्थानीय आपूर्तिकर्ताओं से किफायती दरों पर खेती के उपकरण और साधन किराए पर प्राप्त करें।',
+                feature_subsidies_title: 'सरकारी सब्सिडी और नीतियां',
+                feature_subsidies_desc: 'नवीनतम सरकारी योजनाओं, सब्सिडियों और कृषि नीतियों के साथ अपडेट रहें।',
+                feature_tracker_title: 'खर्च और लाभ ट्रैकर',
+                feature_tracker_desc: 'अपने खेती के खर्चों को ट्रैक करें, लाभ की गणना करें, और अपने कृषि वित्त का प्रबंधन करें।',
+                feature_expert_title: 'विशेषज्ञ सलाहकार प्रणाली',
+                feature_expert_desc: 'कृषि विशेषज्ञों और विस्तार अधिकारियों से व्यक्तिगत सलाह प्राप्त करें।',
+                feature_community_title: 'स्थानीय किसान समुदाय',
+                feature_community_desc: 'स्थानीय किसानों से जुड़ें, अनुभव साझा करें, और एक-दूसरे से सीखें।',
+                feature_more_title: 'और सुविधाएं',
+                feature_more_desc: 'आपके फीडबैक के आधार पर हम लगातार नई सुविधाओं पर काम कर रहे हैं!',
+                coming_soon: 'जल्द आ रहा है',
+                feedback_title: 'सुझाव हैं?',
+                feedback_desc: 'नई सुविधाओं के लिए आपके विचार सुनना पसंद करेंगे! आपका फीडबैक हमें किसानों के लिए बेहतर उपकरण बनाने में मदद करता है।'
+            }
+        };
+
+        function applyI18n(lang) {
+            const dict = i18n[lang] || i18n.en;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) el.textContent = dict[key];
+            });
+            document.title = dict.app_title;
+            document.querySelectorAll('option[data-i18n]').forEach(opt => {
+                const key = opt.getAttribute('data-i18n');
+                if (dict[key]) opt.textContent = dict[key];
+            });
+        }
+
+        async function getGeminiResponse(prompt, imageBase64) {
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`;
+            const headers = { 'Content-Type': 'application/json' };
+
+            const parts = [
+                { text: prompt }
+            ];
+
+            if (imageBase64) {
+                parts.push({
+                    inlineData: {
+                        mimeType: 'image/jpeg',
+                        data: imageBase64
+                    }
+                });
+            }
+
+            const body = JSON.stringify({
+                contents: [{ parts }]
+            });
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: headers,
+                    body: body
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Gemini API Error: ${response.status} - ${errorText}`);
+                }
+
+                const data = await response.json();
+                if (data.candidates && data.candidates.length > 0) {
+                    return data.candidates[0].content.parts[0].text;
+                } else {
+                    throw new Error('No content returned from Gemini API.');
+                }
+            } catch (e) {
+                console.error('Gemini API fetch failed:', e);
+                // Return a user-friendly error message
+                return `An error occurred while getting advice: ${e.message}. Please check your API key and network connection.`;
+            }
+        }
+
+        async function generateAdvisory({ location, soilType, crop, lang }) {
+            const prompt = `You are an expert agricultural advisor. Provide a crop advisory for a farmer in ${location}. They are growing ${crop} in ${soilType} soil.
+            Give actionable advice, including:
+            1. What to do based on the soil type.
+            2. Specific advice for the crop's lifecycle.
+            3. General tips.
+            Respond in ${lang}. Be concise and use bullet points.`;
+            try {
+                const response = await getGeminiResponse(prompt);
+                return response;
+            } catch (e) {
+                console.error('Advisory API error:', e);
+                // Fallback to English mock response if API fails
+                return `An error occurred. Please try again later. Mock advice:
+                • Black soil: Good for Cotton, Soybean. Ensure proper drainage.
+                • Alluvial soil: Great for Rice, Wheat. Monitor nitrogen levels.
+                • ${crop}: Timely irrigation at key growth stages.`;
+            }
+        }
+
+        async function generateSoilRecommendations({ ph, texture, organic, lang }) {
+            const prompt = `You are a soil health expert. Provide a detailed fertilizer recommendation based on the following soil data:
+            - Soil pH: ${ph}
+            - Soil Texture: ${texture}
+            - Organic Matter: ${organic}
+            Based on this, what specific fertilizers and organic amendments should the farmer use? Provide a brief explanation.
+            Respond in ${lang}. Be concise and use bullet points.`;
+            try {
+                const response = await getGeminiResponse(prompt);
+                return response;
+            } catch (e) {
+                console.error('Soil API error:', e);
+                // Fallback to English mock response if API fails
+                return `An error occurred. Please try again later. Mock advice:
+                • Low pH: Consider liming and add compost.
+                • High pH: Use elemental sulfur and organic matter.
+                • Low organic matter: Apply FYM/compost.`;
+            }
+        }
+
+        // ...existing code...
+        async function detectPestAndRemedy(imageBase64, lang) {
+            const prompt = `You are an AI-powered agricultural diagnostician. Analyze the provided image of a plant/leaf.
+    1. Identify any pest or disease present.
+    2. State the name of the pest or disease.
+    3. Provide a detailed but concise list of remedies and prevention measures.
+    4. If no disease is detected, provide general tips for a healthy plant.
+    Your response must be in English. Response format: "Diagnosis: [Name of disease]. Recommendations: [List of remedies]. Prevention: [List of prevention tips]."`;
+
+            try {
+                const initialResult = await getGeminiResponse(prompt, imageBase64);
+
+                // Only translate if language is not English
+                if (lang && lang !== 'en') {
+                    const translationPrompt = `Translate the following agricultural advice into ${lang}:
+            "${initialResult}"`;
+                    const translatedResult = await getGeminiResponse(translationPrompt);
+                    return translatedResult;
+                } else {
+                    return initialResult;
+                }
+            } catch (e) {
+                console.error('Pest detection API error:', e);
+                return 'An error occurred while analyzing the image. Please try again later.';
+            }
+        }
+        // ...existing code...
+
+        async function fetchWeather(lat, lon) {
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,precipitation,wind_speed_10m&timezone=auto`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('Weather fetch failed');
+            const data = await res.json();
+            return {
+                temp: data?.current?.temperature_2m,
+                rain: data?.current?.precipitation,
+                wind: data?.current?.wind_speed_10m
+            };
+        }
+
+        function getDefaultCoordsByLanguage() {
+            return { lat: 28.6139, lon: 77.2090 };
+        }
+
+        const MARKET = {
+            pune: { region: 'Pune', rows: [['Wheat', '₹ 2,450/q'], ['Rice', '₹ 3,100/q'], ['Soybean', '₹ 3,800/q'], ['Onion', '₹ 1,200/q']] },
+            ludhiana: { region: 'Ludhiana', rows: [['Wheat', '₹ 2,500/q'], ['Rice', '₹ 3,050/q'], ['Maize', '₹ 1,900/q'], ['Cotton', '₹ 6,200/q']] },
+            nagpur: { region: 'Nagpur', rows: [['Tur', '₹ 7,200/q'], ['Soybean', '₹ 3,700/q'], ['Cotton', '₹ 6,000/q'], ['Wheat', '₹ 2,400/q']] },
+            amritsar: { region: 'Amritsar', rows: [['Wheat', '₹ 2,520/q'], ['Rice', '₹ 3,080/q'], ['Potato', '₹ 1,100/q'], ['Mustard', '₹ 5,200/q']] },
+            delhi: { region: 'Delhi', rows: [['Wheat', '₹ 2,480/q'], ['Rice', '₹ 3,120/q'], ['Vegetables', '₹ 900–1,500/q'], ['Fruits', '₹ 1,800–2,800/q']] }
+        };
+
+        function renderMarketTable(key) {
+            const box = document.getElementById('market_table');
+            const data = MARKET[key];
+            if (!data) { box.innerHTML = '<div class="text-sm">No data.</div>'; return; }
+            const rows = data.rows.map(r => `<tr class=\"border-b\"><td class=\"px-3 py-2\">${r[0]}</td><td class=\"px-3 py-2\">${r[1]}</td></tr>`).join('');
+            box.innerHTML = `
+                <table class=\"min-w-full text-sm\">
+                    <thead class=\"bg-green-100\"><tr><th class=\"text-left px-3 py-2\">Crop</th><th class=\"text-left px-3 py-2\">Price</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+                <div class=\"text-xs text-slate-500 mt-2\">Prices are indicative (mock data).</div>
+            `;
+        }
+        const LANG_TAGS = {
+            en: 'en-US',
+            hi: 'hi-IN',
+            mr: 'mr-IN',
+            pa: 'pa-IN'
+        };
+        const ALT_LANG_CODES = {
+            'hi': ['hi-IN', 'hi', 'hin', 'hindi'],
+            'mr': ['mr-IN', 'mr', 'mar', 'marathi'],
+            'pa': ['pa-IN', 'pa', 'pan', 'punjabi', 'pa-guru'],
+            'en': ['en-US', 'en', 'eng', 'english']
+        };
+        let availableVoices = [];
+        let voicesLoaded = false;
+        function refreshVoices() {
+            if (window.speechSynthesis) {
+                availableVoices = window.speechSynthesis.getVoices();
+                voicesLoaded = true;
+                console.log('Available voices:', availableVoices.map(v => `${v.name} (${v.lang})`));
+            }
+        }
+        if (window.speechSynthesis) {
+            window.speechSynthesis.onvoiceschanged = refreshVoices;
+            refreshVoices();
+            setTimeout(refreshVoices, 1000);
+        }
+        function pickVoiceForTag(langTag) {
+            if (!availableVoices || availableVoices.length === 0) {
+                console.log('No voices available');
+                return null;
+            }
+            console.log(`Looking for voice with tag: ${langTag}`);
+            let v = availableVoices.find(voice => {
+                const voiceLang = (voice.lang || '').toLowerCase();
+                const targetLang = (langTag || '').toLowerCase();
+                return voiceLang === targetLang;
+            });
+            if (v) {
+                console.log(`Found exact match: ${v.name} (${v.lang})`);
+                return v;
+            }
+            const primary = (langTag || '').split('-')[0];
+            v = availableVoices.find(voice => {
+                const voiceLang = (voice.lang || '').toLowerCase();
+                return voiceLang.startsWith(primary);
+            });
+            if (v) {
+                console.log(`Found primary match: ${v.name} (${v.lang})`);
+                return v;
+            }
+            const primaryLang = primary;
+            if (ALT_LANG_CODES[primaryLang]) {
+                for (const altCode of ALT_LANG_CODES[primaryLang]) {
+                    v = availableVoices.find(voice => {
+                        const voiceLang = (voice.lang || '').toLowerCase();
+                        return voiceLang.includes(altCode.toLowerCase());
+                    });
+                    if (v) {
+                        console.log(`Found alternative match: ${v.name} (${v.lang})`);
+                        return v;
+                    }
+                }
+            }
+            v = availableVoices.find(voice => {
+                const voiceLang = (voice.lang || '').toLowerCase();
+                return voiceLang.startsWith('en');
+            });
+            if (v) {
+                console.log(`Using English fallback: ${v.name} (${v.lang})`);
+                return v;
+            }
+            console.log('Using default voice');
+            return availableVoices[0] || null;
+        }
+        function speak(text, langCode) {
+            try {
+                if (!window.speechSynthesis) {
+                    console.error('Speech synthesis not supported');
+                    return;
+                }
+                const ttsStartEvent = new CustomEvent('tts-start');
+                const ttsEndEvent = new CustomEvent('tts-end');
+                const lang = langCode || (localStorage.getItem('lang') || 'en');
+                const tag = LANG_TAGS[lang] || 'en-US';
+                console.log(`Speaking text in ${lang} (${tag}):`, text);
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = tag;
+                if (!voicesLoaded) {
+                    console.log('Voices not loaded yet, waiting...');
+                    setTimeout(() => speak(text, langCode), 500);
+                    return;
+                }
+                const voice = pickVoiceForTag(tag);
+                if (voice) {
+                    u.voice = voice;
+                    console.log(`Using voice: ${voice.name} (${voice.lang})`);
+                } else {
+                    console.log('No specific voice found, using default');
+                }
+                u.rate = 0.9;
+                u.pitch = 1.0;
+                u.volume = 1.0;
+                u.onstart = () => { console.log('Speech started'); document.dispatchEvent(ttsStartEvent); };
+                u.onend = () => { console.log('Speech ended'); document.dispatchEvent(ttsEndEvent); };
+                u.onerror = (e) => { console.error('Speech error:', e); document.dispatchEvent(ttsEndEvent); };
+                window.speechSynthesis.speak(u);
+            } catch (e) {
+                console.error('Error in speak function:', e);
+            }
+        }
+        function handleVoiceCommand(text) {
+            const t = (text || '').toLowerCase();
+            if (t.includes('weather') || t.includes('हवामान') || t.includes('ਮੌਸਮ') || t.includes('मौसम')) location.hash = '#weather';
+            else if (t.includes('market') || t.includes('बाजार') || t.includes('बाज़ार') || t.includes('ਬਾਜ਼ਾਰ')) location.hash = '#market';
+            else if (t.includes('soil') || t.includes('माती') || t.includes('ਮਿੱਟੀ') || t.includes('मिट्टी')) location.hash = '#soil';
+            else if (t.includes('advis') || t.includes('सल्ला') || t.includes('ਸਲਾਹ') || t.includes('सलाह')) location.hash = '#advisory';
+            else if (t.includes('pest') || t.includes('किडे') || t.includes('ਕੀੜੇ') || t.includes('कीट')) location.hash = '#pest';
+            else if (t.includes('upcoming') || t.includes('येणारे') || t.includes('ਆਉਣ ਵਾਲੇ') || t.includes('आने वाले') || t.includes('features') || t.includes('वैशिष्ट्ये') || t.includes('ਫੀਚਰ') || t.includes('सुविधाएं')) location.hash = '#upcoming';
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            const hasSelectedLanguage = localStorage.getItem('hasSelectedLanguage');
+            if (!hasSelectedLanguage) {
+                showLanguageModal();
+                setTimeout(() => {
+                    const modal = document.getElementById('languageModal');
+                    if (modal && !modal.classList.contains('hidden')) {
+                        console.log('Modal still visible, re-initializing...');
+                        showLanguageModal();
+                    }
+                }, 1000);
+            } else {
+                const savedLang = localStorage.getItem('lang') || 'en';
+                initializeApp(savedLang);
+            }
+        });
+        function showLanguageModal() {
+            setTimeout(() => {
+                const modal = document.getElementById('languageModal');
+                const languageOptions = document.querySelectorAll('.language-option');
+                const continueBtn = document.getElementById('continueBtn');
+                let selectedLang = null;
+                if (!modal) {
+                    console.error('Language modal not found');
+                    return;
+                }
+                if (!continueBtn) {
+                    console.error('Continue button not found');
+                    return;
+                }
+                if (languageOptions.length === 0) {
+                    console.error('Language options not found');
+                    return;
+                }
+                console.log('Language modal initialized successfully');
+                languageOptions.forEach((option, index) => {
+                    option.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        console.log('Language option clicked:', option.getAttribute('data-lang'));
+                        languageOptions.forEach(opt => opt.classList.remove('selected'));
+                        option.classList.add('selected');
+                        selectedLang = option.getAttribute('data-lang');
+                        continueBtn.disabled = false;
+                        continueBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                        continueBtn.classList.add('hover:bg-primary-light');
+                        console.log('Selected language:', selectedLang);
+                    });
+                });
+                continueBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    console.log('Continue button clicked, selectedLang:', selectedLang);
+                    if (selectedLang) {
+                        localStorage.setItem('lang', selectedLang);
+                        localStorage.setItem('hasSelectedLanguage', 'true');
+                        modal.classList.add('hidden');
+                        initializeApp(selectedLang);
+                        console.log('Language selection completed');
+                    } else {
+                        console.error('No language selected');
+                        alert('Please select a language first');
+                    }
+                });
+                modal.classList.remove('hidden');
+            }, 100);
+        }
+        function initializeApp(lang) {
+            applyI18n(lang);
+            document.documentElement.setAttribute('lang', lang);
+            document.body.classList.remove('locked');
+            document.querySelectorAll('.app-content').forEach(el => el.removeAttribute('aria-hidden'));
+            document.getElementById('language').value = lang;
+            // Wire feature buttons to load content into the feature panel with toggle
+            const featurePanel = document.getElementById('feature_panel');
+            const featurePanelContent = document.getElementById('feature_panel_content');
+            let activeTargetId = null;
+            document.querySelectorAll('a[data-target]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = btn.getAttribute('data-target');
+                    const section = document.getElementById(targetId);
+                    if (!section) return;
+                    // Toggle: if same button clicked, close panel
+                    if (activeTargetId === targetId && !featurePanel.classList.contains('hidden')) {
+                        featurePanel.classList.add('hidden');
+                        featurePanelContent.innerHTML = '';
+                        activeTargetId = null;
+                        return;
+                    }
+                    activeTargetId = targetId;
+                    featurePanel.classList.remove('hidden');
+                    featurePanelContent.innerHTML = section.innerHTML;
+                    featurePanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            });
+            document.getElementById('language').addEventListener('change', e => {
+                const lang = e.target.value;
+                localStorage.setItem('lang', lang);
+                applyI18n(lang);
+                document.documentElement.setAttribute('lang', lang);
+                try {
+                    if (recognition) recognition.lang = LANG_TAGS[lang] || 'en-US';
+                } catch (_) { }
+            });
+            const ttsBtn = document.getElementById('ttsBtn');
+            let isSpeaking = false;
+            const updateTtsBtnUI = () => {
+                if (isSpeaking) {
+                    ttsBtn.textContent = '⏹️';
+                    ttsBtn.title = 'Stop voice help';
+                } else {
+                    ttsBtn.textContent = '🔊';
+                    ttsBtn.title = 'Voice Help';
+                }
+            };
+            document.addEventListener('tts-start', () => { isSpeaking = true; updateTtsBtnUI(); });
+            document.addEventListener('tts-end', () => { isSpeaking = false; updateTtsBtnUI(); });
+            ttsBtn.addEventListener('click', () => {
+                if (isSpeaking) {
+                    try { window.speechSynthesis.cancel(); } catch (_) { }
+                    // on cancel, tts-end will fire (or just update UI)
+                    isSpeaking = false;
+                    updateTtsBtnUI();
+                    return;
+                }
+                const langNow = localStorage.getItem('lang') || 'en';
+                speak(i18n[langNow].tts_help, langNow);
+                updateTtsBtnUI();
+            });
+            document.getElementById('debugTtsBtn').addEventListener('click', () => {
+                const lang = localStorage.getItem('lang') || 'en';
+                const tag = LANG_TAGS[lang] || 'en-US';
+                console.log('=== TTS Debug Info ===');
+                console.log('Current language:', lang);
+                console.log('Language tag:', tag);
+                console.log('Available voices:', availableVoices.length);
+                console.log('Voices loaded:', voicesLoaded);
+                if (availableVoices.length > 0) {
+                    console.log('All available voices:');
+                    availableVoices.forEach((voice, index) => {
+                        console.log(`${index + 1}. ${voice.name} (${voice.lang}) - ${voice.default ? 'DEFAULT' : ''}`);
+                    });
+                    const selectedVoice = pickVoiceForTag(tag);
+                    if (selectedVoice) {
+                        console.log('Selected voice:', selectedVoice.name, selectedVoice.lang);
+                    } else {
+                        console.log('No voice selected for this language');
+                    }
+                }
+                const testTexts = {
+                    'en': 'Hello, this is a test of text to speech.',
+                    'hi': 'नमस्ते, यह टेक्स्ट टू स्पीच का टेस्ट है।',
+                    'mr': 'नमस्कार, हे टेक्स्ट टू स्पीच चा टेस्ट आहे।',
+                    'pa': 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਇਹ ਟੈਕਸਟ ਟੂ ਸਪੀਚ ਦਾ ਟੈਸਟ ਹੈ।'
+                };
+                const testText = testTexts[lang] || testTexts['en'];
+                console.log('Testing with text:', testText);
+                speak(testText, lang);
+            });
+            const voiceBtn = document.getElementById('voiceBtn');
+            const voiceText = document.getElementById('voiceText');
+            let recognizing = false;
+            let recognition;
+            if ('webkitSpeechRecognition' in window) {
+                recognition = new webkitSpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = LANG_TAGS[lang] || 'en-US';
+                recognition.onresult = (ev) => {
+                    const transcript = ev.results[0][0].transcript;
+                    voiceText.value = transcript;
+                    handleVoiceCommand(transcript);
+                };
+                recognition.onend = () => { recognizing = false; voiceBtn.textContent = '🎙️ Speak'; };
+            } else {
+                voiceBtn.addEventListener('click', () => {
+                    alert(i18n[(localStorage.getItem('lang') || 'en')].voice_not_supported);
+                });
+            }
+            if (recognition) {
+                voiceBtn.addEventListener('click', () => {
+                    if (!recognizing) {
+                        recognizing = true;
+                        voiceBtn.textContent = '⏺️ Listening...';
+                        recognition.start();
+                    } else {
+                        recognition.stop();
+                    }
+                });
+            }
+            document.getElementById('adv_btn').addEventListener('click', async () => {
+                const locationVal = document.getElementById('adv_location').value.trim();
+                const soilType = document.getElementById('adv_soil').value;
+                const crop = document.getElementById('adv_crop').value;
+                const lang = localStorage.getItem('lang') || 'en';
+                const resultBox = document.getElementById('adv_result');
+                resultBox.innerHTML = '<div class="spinner"></div>';
+                const advice = await generateAdvisory({ location: locationVal, soilType, crop, lang });
+                resultBox.textContent = advice;
+            });
+            document.getElementById('soil_btn').addEventListener('click', async () => {
+                const ph = parseFloat(document.getElementById('soil_ph').value);
+                const texture = document.getElementById('soil_texture').value;
+                const organic = document.getElementById('soil_organic').value;
+                const lang = localStorage.getItem('lang') || 'en';
+                const resultBox = document.getElementById('soil_result');
+                resultBox.innerHTML = '<div class="spinner"></div>';
+                const recos = await generateSoilRecommendations({ ph, texture, organic, lang });
+                resultBox.textContent = recos;
+            });
+            async function loadWeather() {
+                const lang = localStorage.getItem('lang') || 'en';
+                document.getElementById('w_temp').textContent = '...';
+                document.getElementById('w_rain').textContent = '...';
+                document.getElementById('w_wind').textContent = '...';
+                document.getElementById('weather_alerts').textContent = i18n[lang].weather_loading;
+                const setData = (d) => {
+                    document.getElementById('w_temp').textContent = d.temp ?? '-';
+                    document.getElementById('w_rain').textContent = d.rain ?? '-';
+                    document.getElementById('w_wind').textContent = d.wind ?? '-';
+                    document.getElementById('weather_alerts').textContent = '';
+                };
+                try {
+                    navigator.geolocation.getCurrentPosition(async pos => {
+                        try {
+                            const d = await fetchWeather(pos.coords.latitude, pos.coords.longitude);
+                            setData(d);
+                        } catch (e) {
+                            const def = getDefaultCoordsByLanguage();
+                            const d = await fetchWeather(def.lat, def.lon);
+                            setData(d);
+                        }
+                    }, async () => {
+                        const def = getDefaultCoordsByLanguage();
+                        const d = await fetchWeather(def.lat, def.lon);
+                        setData(d);
+                    }, { timeout: 5000 });
+                } catch (e) {
+                    const def = getDefaultCoordsByLanguage();
+                    const d = await fetchWeather(def.lat, def.lon);
+                    setData(d);
+                }
+            }
+            loadWeather();
+            document.getElementById('weather_refresh').addEventListener('click', loadWeather);
+            // Pest & Disease: delegate events to support content inside feature panel
+            document.addEventListener('change', (e) => {
+                const target = e.target;
+                if (!target || target.id !== 'pest_file') return;
+                const panelContentEl = document.getElementById('feature_panel_content');
+                if (!panelContentEl || !panelContentEl.contains(target)) return;
+                const fileInput = target;
+                const file = fileInput.files?.[0];
+                const preview = panelContentEl.querySelector('#pest_preview');
+                const placeholder = panelContentEl.querySelector('#pest_preview_placeholder');
+                if (!file) {
+                    if (preview) preview.src = '';
+                    if (placeholder) placeholder.style.display = 'flex';
+                    fileInput.dataset.base64 = '';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const base64 = String(reader.result).split(',')[1] || '';
+                    fileInput.dataset.base64 = base64;
+                    const url = URL.createObjectURL(file);
+                    if (preview) preview.src = url;
+                    if (placeholder) placeholder.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            });
+            document.addEventListener('click', async (e) => {
+                const target = e.target;
+                if (!target || target.id !== 'pest_detect') return;
+                const panelContentEl = document.getElementById('feature_panel_content');
+                if (!panelContentEl || !panelContentEl.contains(target)) return;
+                const lang = localStorage.getItem('lang') || 'en';
+                const fileInput = panelContentEl.querySelector('#pest_file');
+                const base64Image = (fileInput && fileInput.dataset.base64) || '';
+                const resultBox = panelContentEl.querySelector('#pest_result');
+                const loading = panelContentEl.querySelector('#pest-loading-indicator');
+                if (!base64Image) {
+                    if (resultBox) {
+                        resultBox.innerHTML = `
+                            <div class="text-center text-amber-600">
+                                <div class="text-3xl mb-2">⚠️</div>
+                                <div class="font-semibold">No Image Selected</div>
+                                <div class="text-sm mt-1">Please upload an image first</div>
+                            </div>
+                        `;
+                    }
+                    return;
+                }
+                if (loading) loading.classList.remove('hidden');
+                if (resultBox) resultBox.innerHTML = '<div class="spinner"></div>';
+                console.log("Language being passed to detectPestAndRemedy:", lang);
+                const result = await detectPestAndRemedy(base64Image, lang);
+                if (loading) loading.classList.add('hidden');
+                if (resultBox) {
+                    resultBox.innerHTML = `
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-2">
+                                <div class="text-2xl">🔍</div>
+                                <div class="font-bold text-green-800">Detection Result</div>
+                            </div>
+                            <div class="bg-white rounded-lg p-3 border border-green-300">
+                                <div class="text-slate-700 whitespace-pre-wrap">${result}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            const marketRegion = document.getElementById('market_region');
+            const loadMarket = () => renderMarketTable(marketRegion.value);
+            document.getElementById('market_btn').addEventListener('click', loadMarket);
+            loadMarket();
+            // Map feature: delegate click to support panel-injected content
+            document.addEventListener('click', (e) => {
+                const target = e.target;
+                if (target && target.id === 'map_show_btn') {
+                    const input = document.getElementById('map_locationInput') || document.getElementById('map_locationInput');
+                    const frame = document.getElementById('map_mapFrame') || document.getElementById('map_mapFrame');
+                    const locationTyped = (document.getElementById('map_locationInput') || {}).value || 'India';
+                    const url = 'https://www.google.com/maps?q=' + encodeURIComponent(locationTyped) + '&output=embed';
+                    try {
+                        if (frame) frame.src = url;
+                    } catch (_) { }
+                }
+            });
+            // Advisory: delegated handler for panel content
+            document.addEventListener('click', async (e) => {
+                const target = e.target;
+                if (!target || target.id !== 'adv_btn') return;
+                const panelContentEl = document.getElementById('feature_panel_content');
+                if (!panelContentEl || !panelContentEl.contains(target)) return;
+                const locationInput = panelContentEl.querySelector('#adv_location');
+                const soilSelect = panelContentEl.querySelector('#adv_soil');
+                const cropSelect = panelContentEl.querySelector('#adv_crop');
+                const resultBox = panelContentEl.querySelector('#adv_result');
+                const lang = localStorage.getItem('lang') || 'en';
+                const locationVal = (locationInput && locationInput.value.trim()) || '';
+                const soilType = (soilSelect && soilSelect.value) || '';
+                const crop = (cropSelect && cropSelect.value) || '';
+                if (resultBox) resultBox.innerHTML = '<div class="spinner"></div>';
+                const advice = await generateAdvisory({ location: locationVal, soilType, crop, lang });
+                if (resultBox) resultBox.textContent = advice;
+            });
+            // Soil recommendations: delegated handler for panel content
+            document.addEventListener('click', async (e) => {
+                const target = e.target;
+                if (!target || target.id !== 'soil_btn') return;
+                const panelContentEl = document.getElementById('feature_panel_content');
+                if (!panelContentEl || !panelContentEl.contains(target)) return;
+                const phInput = panelContentEl.querySelector('#soil_ph');
+                const textureSelect = panelContentEl.querySelector('#soil_texture');
+                const organicSelect = panelContentEl.querySelector('#soil_organic');
+                const resultBox = panelContentEl.querySelector('#soil_result');
+                const lang = localStorage.getItem('lang') || 'en';
+                const ph = parseFloat((phInput && phInput.value) || '');
+                const texture = (textureSelect && textureSelect.value) || '';
+                const organic = (organicSelect && organicSelect.value) || '';
+                if (resultBox) resultBox.innerHTML = '<div class="spinner"></div>';
+                const recos = await generateSoilRecommendations({ ph, texture, organic, lang });
+                if (resultBox) resultBox.textContent = recos;
+            });
+            // Personal form submission handler
+            const personalSubmit = document.getElementById('personal_submit');
+            if (personalSubmit) {
+                personalSubmit.addEventListener('click', () => {
+                    const name = (document.getElementById('personal_name') || {}).value || '';
+                    const locationVal = (document.getElementById('personal_location') || {}).value || '';
+                    const soilColor = (document.getElementById('personal_soil_color') || {}).value || '';
+                    const soilTypePersonal = (document.getElementById('personal_soil_type') || {}).value || '';
+                    const area = (document.getElementById('personal_area') || {}).value || '';
+                    const contact = (document.getElementById('personal_contact') || {}).value || '';
+                    const notes = (document.getElementById('personal_notes') || {}).value || '';
+                    const summary = `Name: ${name}\nLocation: ${locationVal}\nSoil Color: ${soilColor}\nSoil Type: ${soilTypePersonal}\nArea: ${area} acre\nContact: ${contact}\nNotes: ${notes}`;
+                    const box = document.getElementById('personal_result');
+                    if (box) {
+                        box.innerHTML = `<div class="whitespace-pre-wrap">${summary}</div>`;
+                    }
+                });
+            }
+            document.getElementById('resetLangBtn').addEventListener('click', () => {
+                localStorage.removeItem('hasSelectedLanguage');
+                localStorage.removeItem('lang');
+                location.reload();
+            });
+        }
+    </script>
+    <elevenlabs-convai agent-id="agent_2701k5ghgabhejerc73y3kw0n86c"></elevenlabs-convai>
+    <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
+</body>
+<script>
+    const languageSelect = document.getElementById('language');
+    if (languageSelect) {
+        languageSelect.addEventListener('change', function () {
+            localStorage.setItem('lang', this.value);
+            location.reload();
+        });
+        // Set initial language on page load
+        localStorage.setItem('lang', languageSelect.value);
+    }
+</script>
+
+</html>
